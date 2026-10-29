@@ -110,8 +110,11 @@ def generate_loop(num=10, name='mm_loop'):
 	root.add_child(start)
 	root.add_child(more)
 	py_trees.display.render_dot_tree(root, name=name + '_tree')
-	while blackboard.generated < blackboard.num_segments:
+	max_ticks, ticks = num * 20, 0
+	while blackboard.generated < blackboard.num_segments and ticks < max_ticks:
 		root.tick_once()
+		ticks += 1
+	if ticks >= max_ticks: print(f'Warning: Gave up after {ticks} ticks with {blackboard.generated} generated segments.')
 	level_to_image(blackboard.level, name, 'mm')
 
 def generate(h_prob=0.5, up_prob=0.5, name='mm_level'):

@@ -44,12 +44,14 @@ class StartRoom(py_trees.behaviour.Behaviour):
 		self.blackboard.register_key(key='dir',access=py_trees.common.Access.WRITE)
 		self.blackboard.register_key(key='layout',access=py_trees.common.Access.WRITE)
 		self.blackboard.register_key(key='started',access=py_trees.common.Access.WRITE)
+		self.blackboard.register_key(key='generated',access=py_trees.common.Access.WRITE)
 	def update(self):
 		d = random.choice(DIRS)
 		self.blackboard.layout[self.blackboard.cell] = {}
 		for dir in DIRS:
 			self.blackboard.layout[self.blackboard.cell][dir] = CLOSED
 		self.blackboard.started = True
+		self.blackboard.generated += 1
 		return py_trees.common.Status.SUCCESS
 
 class PlaceRoom(py_trees.behaviour.Behaviour):
@@ -281,7 +283,7 @@ def generate(game='zelda', num_rooms=10, name='level'):
 				img.paste(images[tile],(col*16,row*16))
 		x_pos, y_pos, x_del, y_del = (x*256)+x_adj, (y*dims[0]*16)+y_adj, 16*16, dims[0]*16
 		layout_img.paste(img, (x_pos,y_pos))
-		layout_img.save(name + '.png')
+	layout_img.save(name + '.png')
 
 if __name__=='__main__':
 	generate()

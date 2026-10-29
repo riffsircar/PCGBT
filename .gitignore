@@ -9,3 +9,5 @@ outputs/
 *.txt
 .vscode/
 py_trees_full/
+*scratch*
+*elites*

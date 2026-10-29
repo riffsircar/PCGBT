@@ -8,7 +8,7 @@ import argparse
 parser = argparse.ArgumentParser(description='PCGBT')
 parser.add_argument('--game', type=str, choices=['smb','mm','met','zelda','blend','generic'], default='smb', help='game (default: smb)')
 
-parser.add_argument('--loop', action='store_true', default=False, help='use looping or non-looping BT for MM or generic')
+parser.add_argument('--loop', action='store_true', default=False, help='use looping or non-looping BT for SMB, MM or generic')
 
 parser.add_argument('--pp', type=float, default=0.5, help='paths and pipes probability (default: 0.5)')
 parser.add_argument('--gv', type=float, default=0.5, help='gaps and valleys probability (default: 0.5)')
@@ -33,7 +33,10 @@ game = args.game
 if args.name == '':
     args.name = game + '_level'
 if game == 'smb':
-    smb.generate(path_pipe_prob, gaps_valleys_prob, args.name)
+    if args.loop:
+        smb.generate_loop(args.num, None, args.name)
+    else:
+        smb.generate(path_pipe_prob, gaps_valleys_prob, args.name)
 elif game == 'mm':
     if args.loop:
         mm.generate_loop(args.num, args.name)

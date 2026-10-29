@@ -116,9 +116,9 @@ class GenerateGenericSegment(py_trees.behaviour.Behaviour):
 		self.blackboard.prev = level
 		self.blackboard.dir = self.this_dir
 		self.blackboard.level[(self.blackboard.x,self.blackboard.y)] = level
-		print(self.this_dir, self.blackboard.x, self.blackboard.y)
-		print('\n'.join(level))
-		print('\n')
+		# print(self.this_dir, self.blackboard.x, self.blackboard.y)
+		# print('\n'.join(level))
+		# print('\n')
 		if self.this_dir in ['LR','DR','UR']:
 			self.blackboard.x += 1
 		elif self.this_dir in ['UD_U','UL']:
@@ -214,9 +214,12 @@ def generate_loop(game, num=10, name='generic_loop'):
 	more = generate_more()
 	root.add_child(start)
 	root.add_child(more)
-	while blackboard.generated < blackboard.num_segments:
+	max_ticks, ticks = num * 20, 0
+	while blackboard.generated < blackboard.num_segments and ticks < max_ticks:
 		root.tick_once()
-	level_to_image(blackboard.level, 'generic_' + game, game)
+		ticks += 1
+	if ticks >= max_ticks: print(f'Warning: Gave up after {ticks} ticks with {blackboard.generated} generated segments.')
+	level_to_image(blackboard.level, name, game)
 	py_trees.display.render_dot_tree(root, name=name + '_tree')
 
 def create_generator_root(h_size):
@@ -238,17 +241,17 @@ def generate(game='met', h_prob=0.5, up_prob=0.5, h_size=3, name='generic_level'
 	blackboard.register_key(key='h_prob',access=py_trees.common.Access.WRITE)
 	blackboard.register_key(key='up_prob',access=py_trees.common.Access.WRITE)
 	blackboard.register_key(key='prev',access=py_trees.common.Access.WRITE)
-	blackboard.register_key(key='dr',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='dir',access=py_trees.common.Access.WRITE)
 	blackboard.register_key(key='game',access=py_trees.common.Access.WRITE)
 	blackboard.h_prob = h_prob
 	blackboard.up_prob = up_prob
 	blackboard.game = game
 	blackboard.x, blackboard.y = 0, 0
 	blackboard.prev = None
-	blackboard.dr = 'LR'
+	blackboard.dir = 'LR'
 	blackboard.level = {}
 	root.tick_once()
-	level_to_image(blackboard.level, 'generic_' + game, game)
+	level_to_image(blackboard.level, name, game)
 	py_trees.display.render_dot_tree(root, name=name + '_tree')
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ def compare(s1,s2,vert=False):
 	return False
 
 def sample_dir(this_dr, prev_lev, prev_dr):
-	levels = dirs[this_dr]
+	levels = list(dirs[this_dr])
 	if not prev_lev:
 		idx = random.choice(levels)
 		return chunks[idx]
@@ -96,7 +96,7 @@ class GenerateSegment(behaviour.Behaviour):
 		elif self.blackboard.dir == 'LR':
 			self.this_dir = random.choice(['LR','UL','DL'])
 		elif self.blackboard.dir == 'UD_U':
-			self.this_dir = random.choice(['UD_U','UR','DR'])
+			self.this_dir = random.choice(['UD_U','DR'])
 		elif self.blackboard.dir == 'UD_D':
 			self.this_dir = random.choice(['UD_D','UR'])
 		elif self.blackboard.dir == 'UL':

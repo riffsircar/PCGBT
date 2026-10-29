@@ -51,6 +51,64 @@ def create_generator_root():
 	root.add_child(gv)
 	return root
 
+def create_stub():
+	root = py_trees.composites.Sequence(name='SMB Level')
+	pattern = random.choice(list(dp.keys()))
+	init = MarioSegmentNode(pattern, dp[pattern])
+	root.add_child(init)
+	#print(init.pattern)
+	return root
+
+
+def is_start():
+	root = py_trees.composites.Selector('Started?')
+	check = CheckStart('CheckStart')
+	start = GenerateSegment('Start')
+	root.add_child(check)
+	root.add_child(start)
+	return root
+
+def generate_more():
+	root = py_trees.composites.Selector('Generate More?')
+	check = CheckNumSegments('CheckNumSegments')
+	segment = GenerateSegment('Generate Segment')
+	root.add_child(check)
+	root.add_child(segment)
+	return root
+
+def generate_loop(num=10, weights=None, name='smb_loop'):
+	if weights is None:
+		weights = {'E': 1, 'G': 1, 'V': 1, 'P': 1, 'S': 1, '|': 1}
+	root = py_trees.composites.Sequence('SMB Level')
+	blackboard = py_trees.blackboard.Client()
+	blackboard.register_key(key='x',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='y',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='level',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='generated',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='num_segments',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='started',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='prev',access=py_trees.common.Access.WRITE)
+	blackboard.register_key(key='weights',access=py_trees.common.Access.WRITE)
+	blackboard.started = False
+	blackboard.prev = None
+	blackboard.weights = weights
+	blackboard.generated = 0
+	blackboard.num_segments = num
+	blackboard.x, blackboard.y = 0, 0
+	blackboard.level = {}
+	start = is_start()
+	more = generate_more()
+	root.add_child(start)
+	root.add_child(more)
+	max_ticks, ticks = num * 20, 0
+	py_trees.display.render_dot_tree(root, name=name + '_tree')
+	while blackboard.generated < blackboard.num_segments and ticks < max_ticks:
+		root.tick_once()
+		ticks += 1
+	if ticks >= max_ticks: print(f'Warning: Gave up after {ticks} ticks with {blackboard.generated} generated segments.')
+	level_to_image(blackboard.level, name, 'smb')
+
+
 def generate(pp_prob=0.5, gap_prob=0.5, name='smb_level'):
 	root = create_generator_root()
 	bt = py_trees.trees.BehaviourTree(root)

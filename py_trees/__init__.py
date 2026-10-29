@@ -27,7 +27,7 @@ from . import logging  # noqa
 from . import meta  # noqa
 from . import programs  # noqa
 from . import syntax_highlighting  # noqa
-from . import tests  # noqa
+#from . import tests  # noqa
 from . import timers  # noqa
 from . import trees  # noqa
 from . import utilities  # noqa

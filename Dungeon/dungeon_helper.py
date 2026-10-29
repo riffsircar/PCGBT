@@ -46,5 +46,5 @@ for idx, file_name in enumerate(os.listdir(folder)):
 	label = get_door_label(level)
 	if label not in dirs:
 		dirs[label] = []
-		dirs[label].append(idx)
+	dirs[label].append(idx)
 	chunks[idx] = level
