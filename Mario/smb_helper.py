@@ -55,10 +55,10 @@ def sample_pattern_groups(pats,prev=None,exact=False):
 		#print(key, chunk_pat)
 		for pat in pats:
 			if not exact:
-				if any(p in chunk_pat for p in dp[pat]):
+				if any(p in chunk_pat for p in dp.get(pat, [pat])):
 					levels.append(key)
 			else:
-				if all(p in chunk_pat for p in dp[pat]):
+				if all(p in chunk_pat for p in dp.get(pat, [pat])):
 					levels.append(key)
 	random.shuffle(levels)
 	# level = random.choice(levels)
@@ -91,8 +91,9 @@ class MarioSegmentNode(behaviour.Behaviour):
 		return common.Status.SUCCESS
 
 class GenerateSegment(behaviour.Behaviour):
-	def __init__(self, name):
+	def __init__(self, name, weights=None):
 		super().__init__(name=name)
+		self.weights = weights
 		self.blackboard = self.attach_blackboard_client(name=name)
 		self.blackboard.register_key(key='x',access=common.Access.WRITE)
 		self.blackboard.register_key(key='y',access=common.Access.WRITE)
@@ -105,9 +106,11 @@ class GenerateSegment(behaviour.Behaviour):
 	
 	def get_pattern(self):
 		if not self.blackboard.started: return 'I'
-		pats = list(self.blackboard.weights.keys())
-		weights = list(self.blackboard.weights.values())
-		return random.choices(pats, weights=weights)[0]
+		weights = self.weights if self.weights is not None else self.blackboard.weights
+		#weights = list(self.blackboard.weights.values())
+		#pats = list(self.blackboard.weights.keys())
+		pats = list(weights.keys())
+		return random.choices(pats, weights=list(weights.values()))[0]
 
 	def update(self):
 		pat = self.get_pattern()
@@ -146,17 +149,26 @@ class CheckNumSegments(behaviour.Behaviour):
 		return common.Status.SUCCESS
 
 class MarioCheckNode(behaviour.Behaviour):
-	def __init__(self,name,node_key):
+	#def __init__(self,name,node_key):
+	def __init__(self,name,prob):
 		super().__init__(name=name)
 		self.blackboard = self.attach_blackboard_client(name=name)
 		self.blackboard.register_key(key='x',access=common.Access.WRITE)
 		self.blackboard.register_key(key='y',access=common.Access.WRITE)
 		self.blackboard.register_key(key='level',access=common.Access.WRITE)
-		self.blackboard.register_key(key=node_key,access=common.Access.READ)
-		self.node_key = node_key
+		# self.blackboard.register_key(key=node_key,access=common.Access.READ)
+		# self.node_key = node_key
+		if isinstance(prob, str):
+			self.blackboard.register_key(key=prob,access=common.Access.READ)
+		self.prob = prob
+
 
 	def update(self):
-		key_val = self.blackboard.get(self.node_key)
-		if random.random() < key_val:
+		# key_val = self.blackboard.get(self.node_key)
+		# if random.random() < key_val:
+		# 	return common.Status.SUCCESS
+		# return common.Status.FAILURE
+		prob = self.blackboard.get(self.prob) if isinstance(self.prob, str) else self.prob
+		if random.random() < prob:
 			return common.Status.SUCCESS
 		return common.Status.FAILURE

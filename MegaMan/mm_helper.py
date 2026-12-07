@@ -122,18 +122,26 @@ class GenerateSegment(behaviour.Behaviour):
 		return common.Status.SUCCESS
 
 class MegaManCheckNode(behaviour.Behaviour):
-	def __init__(self,name,node_key):
+	#def __init__(self,name,node_key):
+	def __init__(self,name,prob):
 		super().__init__(name=name)
 		self.blackboard = self.attach_blackboard_client(name=name)
 		self.blackboard.register_key(key='x',access=common.Access.WRITE)
 		self.blackboard.register_key(key='y',access=common.Access.WRITE)
 		self.blackboard.register_key(key='level',access=common.Access.WRITE)
-		self.blackboard.register_key(key=node_key,access=common.Access.READ)
-		self.node_key = node_key
+		# self.blackboard.register_key(key=node_key,access=common.Access.READ)
+		# self.node_key = node_key
+		if isinstance(prob, str):
+			self.blackboard.register_key(key=prob,access=common.Access.READ)
+		self.prob = prob
 
 	def update(self):
-		key_val = self.blackboard.get(self.node_key)
-		if random.random() < key_val:
+		# key_val = self.blackboard.get(self.node_key)
+		# if random.random() < key_val:
+		# 	return common.Status.SUCCESS
+		# return common.Status.FAILURE
+		prob = self.blackboard.get(self.prob) if isinstance(self.prob, str) else self.prob
+		if random.random() < prob:
 			return common.Status.SUCCESS
 		return common.Status.FAILURE
 
@@ -150,7 +158,12 @@ class MegaManSection(behaviour.Behaviour):
 		self.num_nodes = num_nodes
 
 	def update(self):
-		for _ in range(self.num_nodes):
+		if isinstance(self.num_nodes, (list, tuple)):
+			count = random.randint(self.num_nodes[0], self.num_nodes[1])
+		else:
+			count = self.num_nodes
+		# for _ in range(self.num_nodes):
+		for _ in range(count):
 			level = sample_dir(self.dir[:2],self.blackboard.prev,self.blackboard.dir)
 			if level is None:
 				return common.Status.FAILURE

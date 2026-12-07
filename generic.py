@@ -5,18 +5,19 @@ from Metroid import met_helper
 from tile_images import *
 
 class CheckNode(py_trees.behaviour.Behaviour):
-	def __init__(self,name,node_key):
+	def __init__(self,name,prob):
 		super().__init__(name=name)
 		self.blackboard = self.attach_blackboard_client(name=name)
 		self.blackboard.register_key(key='x',access=py_trees.common.Access.WRITE)
 		self.blackboard.register_key(key='y',access=py_trees.common.Access.WRITE)
 		self.blackboard.register_key(key='level',access=py_trees.common.Access.WRITE)
-		self.blackboard.register_key(key=node_key,access=py_trees.common.Access.READ)
-		self.node_key = node_key
+		if isinstance(prob, str):
+			self.blackboard.register_key(key=prob,access=py_trees.common.Access.READ)
+		self.prob = prob
 
 	def update(self):
-		key_val = self.blackboard.get(self.node_key)
-		if random.random() < key_val:
+		prob = self.blackboard.get(self.prob) if isinstance(self.prob, str) else self.prob
+		if random.random() < prob:
 			return py_trees.common.Status.SUCCESS
 		return py_trees.common.Status.FAILURE
 
@@ -35,7 +36,12 @@ class GenericSection(py_trees.behaviour.Behaviour):
 
 	def update(self):
 		sample_dir = mm_helper.sample_dir if self.blackboard.game == 'mm' else met_helper.sample_met
-		for _ in range(self.num_nodes):
+		if isinstance(self.num_nodes, (list, tuple)):
+			count = random.randint(self.num_nodes[0], self.num_nodes[1])
+		else:
+			count = self.num_nodes
+		# for _ in range(self.num_nodes):
+		for _ in range(count):
 			level = sample_dir(self.dir[:2],self.blackboard.prev,self.blackboard.dir)
 			if level is None:
 				return py_trees.common.Status.FAILURE
